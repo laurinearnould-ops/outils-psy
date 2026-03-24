@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Outils Psy — Planificateur &amp; Scénarios</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Georgia', serif;
+      background: #f5f0eb;
+      color: #3a3a3a;
+    }
+
+    /* --- Header --- */
+    header {
+      background: linear-gradient(135deg, #7b9ea6, #a8c5ce);
+      padding: 60px 20px 40px;
+      text-align: center;
+      color: white;
+    }
+
+    header h1 { font-size: 2.8rem; letter-spacing: 2px; margin-bottom: 10px; }
+    header p  { font-size: 1.1rem; opacity: 0.9; font-style: italic; }
+
+    /* --- Nav --- */
+    nav {
+      background: #5c8290;
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      padding: 14px;
+    }
+
+    nav a {
+      color: white;
+      text-decoration: none;
+      font-size: 0.95rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      transition: opacity 0.2s;
+    }
+
+    nav a:hover { opacity: 0.7; }
+
+    /* --- Contenu principal --- */
+    main {
+      max-width: 700px;
+      margin: 50px auto 80px;
+      padding: 0 20px;
+    }
+
+    main h2 {
+      font-size: 1.5rem;
+      color: #5c8290;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    .sous-titre {
+      text-align: center;
+      font-size: 0.95rem;
+      color: #888;
+      margin-bottom: 40px;
+      font-style: italic;
+    }
+
+    /* --- Formulaire --- */
+    .formulaire {
+      background: white;
+      border-radius: 20px;
+      padding: 40px 45px;
+      box-shadow: 0 6px 30px rgba(0,0,0,0.08);
+    }
+
+    .champ {
+      margin-bottom: 28px;
+    }
+
+    .champ label {
+      display: block;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #5c8290;
+      margin-bottom: 8px;
+      font-family: 'Georgia', serif;
+    }
+
+    .champ input,
+    .champ select,
+    .champ textarea {
+      width: 100%;
+      padding: 14px 18px;
+      border: 1.5px solid #dce8ea;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-family: 'Georgia', serif;
+      color: #3a3a3a;
+      background: #fafefe;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+      appearance: none;
+    }
+
+    .champ input:focus,
+    .champ select:focus,
+    .champ textarea:focus {
+      border-color: #7b9ea6;
+      box-shadow: 0 0 0 3px rgba(123, 158, 166, 0.15);
+      background: white;
+    }
+
+    .champ textarea {
+      height: 110px;
+      resize: vertical;
+    }
+
+    /* Flèche du select */
+    .select-wrapper {
+      position: relative;
+    }
+
+    .select-wrapper::after {
+      content: '▾';
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #7b9ea6;
+      pointer-events: none;
+      font-size: 1rem;
+    }
+
+    /* --- Bouton --- */
+    .bouton {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, #7b9ea6, #5c8290);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-family: 'Georgia', serif;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+      margin-top: 8px;
+    }
+
+    .bouton:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(92, 130, 144, 0.35);
+    }
+
+    .bouton:active {
+      transform: translateY(0);
+      opacity: 0.9;
+    }
+
+    /* --- Résumé --- */
+    .resume {
+      display: none;
+      margin-top: 35px;
+      background: linear-gradient(135deg, #eaf3f5, #f5f0eb);
+      border-left: 4px solid #7b9ea6;
+      border-radius: 14px;
+      padding: 30px 35px;
+      animation: apparition 0.4s ease;
+    }
+
+    @keyframes apparition {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .resume h3 {
+      font-size: 1.1rem;
+      color: #5c8290;
+      margin-bottom: 20px;
+      letter-spacing: 0.5px;
+    }
+
+    .resume-ligne {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 14px;
+      align-items: flex-start;
+      font-size: 0.97rem;
+      line-height: 1.6;
+    }
+
+    .resume-ligne .etiquette {
+      min-width: 130px;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #7b9ea6;
+      padding-top: 2px;
+    }
+
+    .resume-ligne .valeur {
+      color: #3a3a3a;
+    }
+
+    .separateur {
+      border: none;
+      border-top: 1px solid #d4e8ec;
+      margin: 18px 0;
+    }
+
+    .resume-date {
+      font-size: 0.78rem;
+      color: #aaa;
+      text-align: right;
+      margin-top: 10px;
+      font-style: italic;
+    }
+
+    /* --- Séparateur entre les deux outils --- */
+    .separateur-section {
+      border: none;
+      border-top: 2px dashed #d4e8ec;
+      margin: 60px 0;
+    }
+
+    /* --- Générateur de scénarios --- */
+    .generateur {
+      background: white;
+      border-radius: 20px;
+      padding: 40px 45px;
+      box-shadow: 0 6px 30px rgba(0,0,0,0.08);
+    }
+
+    .bouton-scenario {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, #a89ec4, #7b6fa0);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-family: 'Georgia', serif;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+    }
+
+    .bouton-scenario:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(123, 111, 160, 0.35);
+    }
+
+    .bouton-scenario:active {
+      transform: translateY(0);
+      opacity: 0.9;
+    }
+
+    /* --- Choix de difficulté --- */
+    .difficulte-groupe {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .difficulte-groupe input[type="radio"] { display: none; }
+
+    .difficulte-groupe label {
+      flex: 1;
+      text-align: center;
+      padding: 10px 8px;
+      border-radius: 10px;
+      border: 1.5px solid #dce8ea;
+      font-size: 0.85rem;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      color: #888;
+      background: #fafefe;
+      transition: all 0.2s;
+      user-select: none;
+    }
+
+    .difficulte-groupe input[type="radio"]:checked + label {
+      color: white;
+      border-color: transparent;
+    }
+
+    #diff-facile:checked + label  { background: #4a8a5e; }
+    #diff-moyen:checked  + label  { background: #a07b50; }
+    #diff-difficile:checked + label { background: #7b6fa0; }
+
+    .difficulte-groupe label:hover { opacity: 0.8; }
+
+    .diff-label-header {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #7b6fa0;
+      margin-bottom: 10px;
+    }
+
+    /* --- Zone réponse (après le scénario) --- */
+    .zone-reponse {
+      display: none;
+      margin-top: 28px;
+      animation: apparition 0.35s ease;
+    }
+
+    .zone-reponse label {
+      display: block;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #7b6fa0;
+      margin-bottom: 8px;
+    }
+
+    .zone-reponse textarea {
+      width: 100%;
+      padding: 14px 18px;
+      border: 1.5px solid #e0d8f0;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-family: 'Georgia', serif;
+      color: #3a3a3a;
+      background: #fdfaff;
+      height: 100px;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .zone-reponse textarea:focus {
+      border-color: #a89ec4;
+      box-shadow: 0 0 0 3px rgba(168, 158, 196, 0.15);
+      background: white;
+    }
+
+    .bouton-valider {
+      width: 100%;
+      margin-top: 12px;
+      padding: 14px;
+      background: linear-gradient(135deg, #c4b8e0, #a89ec4);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-family: 'Georgia', serif;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+    }
+
+    .bouton-valider:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 16px rgba(168, 158, 196, 0.4);
+    }
+
+    .bouton-valider:active { transform: translateY(0); opacity: 0.9; }
+
+    /* --- Zone feedback --- */
+    .feedback {
+      display: none;
+      margin-top: 20px;
+      border-radius: 14px;
+      overflow: hidden;
+      animation: apparition 0.4s ease;
+    }
+
+    .feedback-encouragement {
+      background: #eaf5ee;
+      padding: 18px 22px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      border-bottom: 1px solid rgba(255,255,255,0.4);
+    }
+
+    .feedback-suggestion {
+      background: #f5f0ea;
+      padding: 18px 22px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .feedback-icone {
+      font-size: 1.4rem;
+      min-width: 30px;
+      text-align: center;
+    }
+
+    .feedback-texte .feedback-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+
+    .feedback-encouragement .feedback-label { color: #4a8a5e; }
+    .feedback-suggestion    .feedback-label { color: #a07b50; }
+
+    .feedback-texte .feedback-contenu {
+      font-size: 0.97rem;
+      color: #3a3a3a;
+      line-height: 1.65;
+    }
+
+    /* Carte de scénario */
+    .carte-scenario {
+      display: none;
+      margin-top: 35px;
+      border-radius: 14px;
+      overflow: hidden;
+      animation: apparition 0.4s ease;
+    }
+
+    .scenario-ligne {
+      display: flex;
+      align-items: flex-start;
+      gap: 18px;
+      padding: 20px 25px;
+      border-bottom: 1px solid rgba(255,255,255,0.25);
+    }
+
+    .scenario-ligne:last-child { border-bottom: none; }
+
+    /* Couleurs de fond différentes pour chaque ligne */
+    .scenario-ligne.situation  { background: #eaf3f5; }
+    .scenario-ligne.emotion    { background: #f0eaf5; }
+    .scenario-ligne.impulsion  { background: #f5f0ea; }
+    .scenario-ligne.consigne   { background: #eaf5ee; }
+
+    .scenario-icone {
+      font-size: 1.6rem;
+      min-width: 36px;
+      text-align: center;
+      padding-top: 2px;
+    }
+
+    .scenario-texte .scenario-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+
+    .situation  .scenario-label { color: #5c8290; }
+    .emotion    .scenario-label { color: #7b6fa0; }
+    .impulsion  .scenario-label { color: #a07b50; }
+    .consigne   .scenario-label { color: #4a8a5e; }
+
+    .scenario-texte .scenario-contenu {
+      font-size: 1rem;
+      color: #3a3a3a;
+      line-height: 1.6;
+    }
+
+    /* --- Footer --- */
+    footer {
+      background: #3a3a3a;
+      color: #bbb;
+      text-align: center;
+      padding: 30px;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Outils Psy</h1>
+    <p>Ressources et outils pour accompagner votre pratique</p>
+  </header>
+
+  <nav>
+    <a href="#">Accueil</a>
+    <a href="#">Outils</a>
+    <a href="#">Ressources</a>
+    <a href="#">Contact</a>
+  </nav>
+
+  <main>
+    <h2>Planificateur de séance</h2>
+    <p class="sous-titre">Remplissez les champs ci-dessous, puis générez votre résumé.</p>
+
+    <div class="formulaire">
+
+      <!-- Objectif -->
+      <div class="champ">
+        <label for="objectif">Objectif de la séance</label>
+        <input
+          type="text"
+          id="objectif"
+          placeholder="Ex : Travailler sur la gestion du stress au travail"
+        />
+      </div>
+
+      <!-- Thème -->
+      <div class="champ">
+        <label for="theme">Thème principal</label>
+        <div class="select-wrapper">
+          <select id="theme">
+            <option value="">— Choisir un thème —</option>
+            <option value="Anxiété">Anxiété</option>
+            <option value="Dépression">Dépression</option>
+            <option value="Estime de soi">Estime de soi</option>
+            <option value="Stress et épuisement">Stress et épuisement</option>
+            <option value="Traumatisme">Traumatisme</option>
+            <option value="Relations interpersonnelles">Relations interpersonnelles</option>
+            <option value="Deuil">Deuil</option>
+            <option value="Troubles du sommeil">Troubles du sommeil</option>
+            <option value="Autre">Autre</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Outils utilisés -->
+      <div class="champ">
+        <label for="outils">Outils utilisés pendant la séance</label>
+        <textarea
+          id="outils"
+          placeholder="Ex : Respiration 4-7-8, restructuration cognitive, journal des émotions..."
+        ></textarea>
+      </div>
+
+      <!-- Bouton -->
+      <button class="bouton" onclick="genererResume()">
+        Générer un résumé
+      </button>
+
+      <!-- Zone de résumé (cachée au départ) -->
+      <div class="resume" id="resume">
+        <h3>Résumé de séance</h3>
+
+        <div class="resume-ligne">
+          <span class="etiquette">Thème</span>
+          <span class="valeur" id="res-theme">—</span>
+        </div>
+
+        <hr class="separateur" />
+
+        <div class="resume-ligne">
+          <span class="etiquette">Objectif</span>
+          <span class="valeur" id="res-objectif">—</span>
+        </div>
+
+        <hr class="separateur" />
+
+        <div class="resume-ligne">
+          <span class="etiquette">Outils utilisés</span>
+          <span class="valeur" id="res-outils">—</span>
+        </div>
+
+        <p class="resume-date" id="res-date"></p>
+      </div>
+
+    </div>
+    <!-- Séparateur visuel -->
+    <hr class="separateur-section" />
+
+    <!-- Deuxième outil : Générateur de scénarios -->
+    <h2>Générateur de scénarios thérapeutiques</h2>
+    <p class="sous-titre">Affirmation de soi — Un nouveau scénario à chaque clic.</p>
+
+    <div class="generateur">
+
+      <!-- Choix de difficulté -->
+      <p class="diff-label-header">Niveau de difficulté</p>
+      <div class="difficulte-groupe">
+        <input type="radio" name="difficulte" id="diff-facile" value="facile" checked />
+        <label for="diff-facile">Facile</label>
+
+        <input type="radio" name="difficulte" id="diff-moyen" value="moyen" />
+        <label for="diff-moyen">Moyen</label>
+
+        <input type="radio" name="difficulte" id="diff-difficile" value="difficile" />
+        <label for="diff-difficile">Difficile</label>
+      </div>
+
+      <button class="bouton-scenario" onclick="genererScenario()">
+        Générer un scénario
+      </button>
+
+      <!-- Carte scénario -->
+      <div class="carte-scenario" id="carte-scenario">
+
+        <div class="scenario-ligne situation">
+          <div class="scenario-icone">🗓️</div>
+          <div class="scenario-texte">
+            <div class="scenario-label">Situation</div>
+            <div class="scenario-contenu" id="sc-situation">—</div>
+          </div>
+        </div>
+
+        <div class="scenario-ligne emotion">
+          <div class="scenario-icone">💜</div>
+          <div class="scenario-texte">
+            <div class="scenario-label">Émotion ressentie</div>
+            <div class="scenario-contenu" id="sc-emotion">—</div>
+          </div>
+        </div>
+
+        <div class="scenario-ligne impulsion">
+          <div class="scenario-icone">⚡</div>
+          <div class="scenario-texte">
+            <div class="scenario-label">Impulsion spontanée</div>
+            <div class="scenario-contenu" id="sc-impulsion">—</div>
+          </div>
+        </div>
+
+        <div class="scenario-ligne consigne">
+          <div class="scenario-icone">🌱</div>
+          <div class="scenario-texte">
+            <div class="scenario-label">Consigne thérapeutique</div>
+            <div class="scenario-contenu" id="sc-consigne">—</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Zone de réponse (apparait après la génération du scénario) -->
+      <div class="zone-reponse" id="zone-reponse">
+        <label for="reponse-utilisateur">Votre réponse à cette situation</label>
+        <textarea
+          id="reponse-utilisateur"
+          placeholder="Écrivez ici ce que vous diriez ou feriez dans cette situation…"
+        ></textarea>
+        <button class="bouton-valider" onclick="validerReponse()">
+          Valider ma réponse
+        </button>
+      </div>
+
+      <!-- Zone de feedback (apparait après validation) -->
+      <div class="feedback" id="feedback">
+
+        <div class="feedback-encouragement">
+          <div class="feedback-icone">✨</div>
+          <div class="feedback-texte">
+            <div class="feedback-label">Encouragement</div>
+            <div class="feedback-contenu" id="fb-encouragement">—</div>
+          </div>
+        </div>
+
+        <div class="feedback-suggestion">
+          <div class="feedback-icone">💡</div>
+          <div class="feedback-texte">
+            <div class="feedback-label">Une piste pour aller plus loin</div>
+            <div class="feedback-contenu" id="fb-suggestion">—</div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <footer>
+    <p>Outils Psy &mdash; Tous droits réservés &copy; 2026</p>
+  </footer>
+
+  <script>
+
+    /* =============================================
+       GÉNÉRATEUR DE SCÉNARIOS THÉRAPEUTIQUES
+    ============================================= */
+
+    /* --- Scénarios par niveau de difficulté --- */
+
+    const scenariosParNiveau = {
+
+      facile: {
+        situations: [
+          "Dans une file d'attente au supermarché, quelqu'un passe devant vous sans s'excuser.",
+          "Votre voisin fait du bruit tard le soir, pour la deuxième fois cette semaine.",
+          "On vous propose un plat que vous n'aimez pas et vous vous sentez obligé(e) d'accepter pour ne pas vexer.",
+          "Un commerçant vous rend la mauvaise monnaie et ne s'en aperçoit pas.",
+          "Une personne monopolise la conversation sans vous laisser placer un mot.",
+          "On vous interrompt une fois alors que vous n'aviez pas fini de parler.",
+          "Votre médecin semble pressé et bâcle la consultation sans répondre à vos questions.",
+          "Un inconnu vous demande une faveur que vous n'avez pas envie de faire.",
+          "On vous donne un conseil non sollicité sur quelque chose qui vous appartient.",
+          "Un proche utilise vos affaires sans vous demander la permission."
+        ],
+        emotions: [
+          "Léger agacement que vous tentez de masquer avec un sourire.",
+          "Gêne : vous ne savez pas si votre malaise est justifié.",
+          "Confusion : vous hésitez entre réagir et vous taire.",
+          "Légère frustration qui s'accumule sans que vous l'exprimiez.",
+          "Inconfort discret, comme une petite voix qui dit que ce n'est pas normal.",
+          "Sentiment vague d'être ignoré(e) ou peu considéré(e).",
+          "Envie de réagir, aussitôt freinée par la peur de paraître impoli(e).",
+          "Agacement mêlé d'une pointe de culpabilité de ressentir cela.",
+          "Surprise désagréable, suivie d'un silence intérieur.",
+          "Malaise diffus, sans pouvoir mettre le doigt dessus immédiatement."
+        ],
+        impulsions: [
+          "Faire comme si de rien n'était et passer à autre chose.",
+          "Accepter en souriant, malgré l'inconfort.",
+          "Changer de sujet pour éviter toute friction.",
+          "Partir sans rien dire en espérant que ça ne se reproduise pas.",
+          "Acquiescer pour que la situation se termine vite.",
+          "Ruminer mentalement sans jamais en parler.",
+          "Rire pour dédramatiser, alors que ça ne vous amuse pas.",
+          "Céder par politesse excessive.",
+          "Minimiser intérieurement : « Ce n'est pas grave ».",
+          "Attendre que l'autre remarque de lui-même son comportement."
+        ],
+        consignes: [
+          "Dites simplement ce que vous souhaitez, en une phrase directe et polie.",
+          "Respirez, et rappelez-vous : exprimer un besoin n'est pas impoli.",
+          "Commencez par reconnaître l'autre, puis énoncez calmement votre besoin.",
+          "Essayez une phrase courte et neutre, sans vous justifier : « Je préférerais que… »",
+          "Gardez un ton doux mais ferme : vous avez le droit de ne pas être d'accord.",
+          "Nommez ce que vous ressentez avant de répondre, même juste intérieurement.",
+          "Une limite posée avec calme est toujours plus efficace qu'un silence répété.",
+          "Si vous n'osez pas parler sur le moment, préparez une phrase pour la prochaine fois.",
+          "Entraînez-vous à dire « non merci » sans ajouter d'explication.",
+          "Imaginez que vous défendez un(e) ami(e) : que lui conseilleriez-vous ?"
+        ]
+      },
+
+      moyen: {
+        situations: [
+          "Un(e) ami(e) annule votre rendez-vous à la dernière minute, pour la troisième fois de suite.",
+          "Un(e) ami(e) vous demande un service important au moment où vous êtes déjà surchargé(e).",
+          "Votre collègue prend le crédit pour votre travail lors d'une réunion d'équipe.",
+          "Lors d'une discussion de groupe, votre idée est ignorée puis reprise par quelqu'un d'autre.",
+          "Un proche vous donne son avis sur vos choix personnels sans que vous le lui ayez demandé.",
+          "Votre partenaire ou colocataire ne fait pas sa part des tâches communes depuis un moment.",
+          "Un(e) collègue vous fait attendre régulièrement sans s'en excuser.",
+          "On vous demande de faire quelque chose qui ne correspond pas à vos valeurs.",
+          "Un(e) ami(e) partage une information confidentielle que vous lui aviez confiée.",
+          "Vous réalisez que vous avez dit oui à quelque chose par peur, pas par envie."
+        ],
+        emotions: [
+          "Frustration contenue, mêlée d'un sentiment d'injustice.",
+          "Sentiment d'impuissance face à une situation répétée.",
+          "Peur du rejet si vous exprimez votre désaccord.",
+          "Culpabilité, comme si votre malaise était illégitime.",
+          "Tristesse de ne pas vous sentir respecté(e) par quelqu'un qui compte pour vous.",
+          "Ambivalence : envie de parler, peur des conséquences.",
+          "Sentiment d'être pris(e) pour acquis(e).",
+          "Rancœur qui s'accumule doucement sans être exprimée.",
+          "Besoin de validation : est-ce que j'ai le droit de ressentir ça ?",
+          "Fatigue émotionnelle liée à l'effort de toujours s'adapter."
+        ],
+        impulsions: [
+          "Ruminer la scène en silence pendant des heures.",
+          "Se justifier longuement alors qu'aucune justification n'est demandée.",
+          "Minimiser ses propres besoins pour ne pas créer de friction.",
+          "Chercher à plaire à tout prix, même au détriment de soi.",
+          "Reporter indéfiniment la conversation difficile.",
+          "Répondre de façon passive-agressive, sans nommer le vrai sujet.",
+          "Se dire « c'est normal, je dois m'adapter » alors que ce n'est pas juste.",
+          "Parler de la situation à d'autres plutôt qu'à la personne concernée.",
+          "Accepter en disant oui, puis regretter et s'en vouloir.",
+          "Se dévaloriser intérieurement : « Je suis trop sensible. »"
+        ],
+        consignes: [
+          "Utilisez le « je » : décrivez ce que vous ressentez sans accuser l'autre. Ex : « Je me sens mis(e) de côté. »",
+          "Identifiez votre besoin profond derrière l'émotion : reconnaissance, sécurité, respect ?",
+          "Demandez un temps de réflexion : « J'ai besoin d'y réfléchir, je te reviens demain. »",
+          "Reformulez ce que l'autre a dit avant de répondre, pour vous assurer de bien comprendre.",
+          "Choisissez un moment calme et neutre pour aborder le sujet, pas dans l'urgence.",
+          "Séparez les faits (ce qui s'est passé) de l'interprétation (ce que vous en concluez).",
+          "Exprimez un besoin, pas une attaque : « J'ai besoin que… » plutôt que « Tu ne fais jamais… »",
+          "Acceptez que l'autre ne soit pas d'accord — votre besoin reste valide.",
+          "Si votre cœur dit non, votre réponse peut dire non aussi.",
+          "Préparez mentalement deux ou trois phrases simples avant la conversation."
+        ]
+      },
+
+      difficile: {
+        situations: [
+          "Votre supérieur vous demande de rester tard sans vous demander votre avis, devant toute l'équipe.",
+          "Un membre de votre famille critique vos choix de vie lors d'un repas de famille.",
+          "Une personne en position d'autorité vous interrompt constamment et invalide vos propos.",
+          "Un proche fait une remarque blessante sur votre apparence ou vos compétences devant d'autres.",
+          "Vous êtes convoqué(e) pour quelque chose d'injuste et vous devez vous défendre.",
+          "On minimise ou nie une expérience difficile que vous avez vécue.",
+          "Quelqu'un utilise votre vulnérabilité contre vous dans une dispute.",
+          "Vous devez dire non à une demande importante venant de quelqu'un dont vous dépendez.",
+          "On vous impose une décision qui vous concerne directement sans vous consulter.",
+          "Une relation importante implique un déséquilibre répété de pouvoir ou d'attention."
+        ],
+        emotions: [
+          "Colère sourde que vous n'osez pas exprimer de peur de perdre le contrôle.",
+          "Honte intense de ne pas avoir su réagir sur le moment.",
+          "Anxiété profonde à l'idée que la relation puisse être mise en danger.",
+          "Tristesse liée au sentiment de ne pas être vu(e) ou respecté(e) par quelqu'un d'important.",
+          "Sentiment d'être piégé(e) entre ce que vous ressentez et ce que vous pouvez dire.",
+          "Rage contenue, accompagnée d'un sentiment d'injustice profond.",
+          "Peur diffuse que s'affirmer ait des conséquences graves.",
+          "Sentiment de trahison ou de déception intense.",
+          "Confusion entre votre propre perception et ce que l'autre vous dit de ressentir.",
+          "Épuisement émotionnel lié à des efforts répétés d'adaptation."
+        ],
+        impulsions: [
+          "Répondre de façon agressive ou sarcastique pour se défendre.",
+          "S'excuser alors que vous n'avez absolument rien fait de mal.",
+          "Se replier sur soi et couper le contact sans explication.",
+          "Se taire et accumuler une tension qui finira par éclater.",
+          "Céder entièrement pour éviter une confrontation douloureuse.",
+          "Exploser après avoir trop longtemps contenu la pression.",
+          "Nier ses propres besoins pour préserver la relation à tout prix.",
+          "Se justifier à l'excès pour convaincre l'autre de votre légitimité.",
+          "Fuir la situation physiquement ou émotionnellement.",
+          "Retourner la colère contre soi-même sous forme d'autocritique."
+        ],
+        consignes: [
+          "Posez une limite claire et respectueuse. Vous n'avez pas à justifier chaque non.",
+          "Acceptez que l'autre soit déçu(e) : leur déception ne définit pas votre valeur.",
+          "Affirmer vos besoins n'est pas de l'égoïsme — c'est une forme de respect mutuel.",
+          "Avant de répondre, respirez et ancrez-vous : les pieds au sol, la voix posée.",
+          "Nommez ce qui se passe sans accuser : « Je remarque que… », « Je vis cela comme… »",
+          "Vous avez le droit de dire : « Je ne suis pas d'accord avec toi. »",
+          "Dans une situation de déséquilibre de pouvoir, vous pouvez préparer votre réponse à l'avance.",
+          "Une limite posée une fois est un début. Elle peut être répétée sans que vous ayez tort.",
+          "Si vous ne pouvez pas parler sur le moment, écrivez votre ressenti — cela clarifie l'esprit.",
+          "Cherchez un soutien extérieur (thérapeute, ami de confiance) pour ne pas traverser ça seul(e)."
+        ]
+      }
+    };
+
+    function piocherAuHasard(tableau) {
+      return tableau[Math.floor(Math.random() * tableau.length)];
+    }
+
+    function getNiveau() {
+      return document.querySelector('input[name="difficulte"]:checked').value;
+    }
+
+    function genererScenario() {
+      const niveau = getNiveau();
+      const sc = scenariosParNiveau[niveau];
+
+      document.getElementById('sc-situation').textContent = piocherAuHasard(sc.situations);
+      document.getElementById('sc-emotion').textContent   = piocherAuHasard(sc.emotions);
+      document.getElementById('sc-impulsion').textContent = piocherAuHasard(sc.impulsions);
+      document.getElementById('sc-consigne').textContent  = piocherAuHasard(sc.consignes);
+
+      // Afficher la carte
+      const carte = document.getElementById('carte-scenario');
+      carte.style.display = 'none';
+      carte.offsetHeight;
+      carte.style.display = 'block';
+
+      // Afficher la zone de réponse, cacher le feedback précédent
+      const zoneReponse = document.getElementById('zone-reponse');
+      zoneReponse.style.display = 'none';
+      zoneReponse.offsetHeight;
+      zoneReponse.style.display = 'block';
+
+      document.getElementById('reponse-utilisateur').value = '';
+      document.getElementById('feedback').style.display = 'none';
+
+      carte.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    /* --- Analyse et feedback --- */
+
+    const encouragements = [
+      "Vous avez pris le temps de formuler une réponse — c'est déjà un vrai pas vers l'affirmation de soi.",
+      "Le fait de mettre des mots sur cette situation est en soi un acte courageux.",
+      "Bonne tentative ! S'exercer à répondre, même par écrit, renforce les réflexes assertifs.",
+      "Vous êtes dans la bonne direction. L'assertivité, ça s'apprend et ça se pratique.",
+      "Ce que vous avez écrit montre une vraie prise de conscience. C'est le point de départ essentiel.",
+      "Votre réponse témoigne d'une volonté sincère de s'exprimer. C'est ce qui compte le plus.",
+      "Il n'y a pas de réponse parfaite dans ces situations — l'essentiel est d'oser mettre des mots."
+    ];
+
+    function analyserEtFeedback(texte, niveau) {
+      const t = texte.toLowerCase();
+
+      const contientExcuses = /\b(désolé|desolé|excuse|pardon|je suis navré|navree)\b/.test(t);
+      const contientJe      = /\bje\b/.test(t);
+      const contientBesoin  = /\b(j'ai besoin|je souhaite|je préfère|je prefere|je voudrais|je ne veux pas|je ne peux pas)\b/.test(t);
+      const contientAgressif = /\b(nul|idiot|stupide|ridicule|c'est honteux|toujours|jamais|tout le monde|n'importe quoi)\b/.test(t);
+      const tropCourte      = texte.trim().length < 20;
+
+      // Choix de l'encouragement
+      const encouragement = piocherAuHasard(encouragements);
+
+      // Choix de la suggestion selon les signaux détectés
+      let suggestion;
+
+      if (tropCourte) {
+        suggestion = "Votre réponse est très courte. Essayez d'étoffer un peu : que ressentez-vous exactement ? Que souhaitez-vous que l'autre comprenne ?";
+      } else if (contientAgressif) {
+        suggestion = "Attention aux mots qui accusent ou généralisent (« toujours », « jamais », « nul »). Ils peuvent mettre l'autre en défense et rendre la communication plus difficile. Essayez de formuler en partant de votre vécu : « Je vis cela comme… »";
+      } else if (contientExcuses && !contientJe) {
+        suggestion = "Vous commencez par vous excuser — c'est un réflexe très fréquent, mais il peut affaiblir votre message. Essayez de retirer le « désolé » et de garder uniquement ce dont vous avez besoin.";
+      } else if (contientExcuses && contientJe) {
+        suggestion = "Bonne utilisation du « je » ! Cependant, les excuses en début de réponse peuvent atténuer votre message. Osez commencer directement par ce que vous ressentez ou souhaitez, sans vous excuser d'exister.";
+      } else if (!contientJe) {
+        suggestion = "Essayez d'ancrer votre réponse dans le « je » : ce que vous ressentez, ce dont vous avez besoin. Cela rend le message plus clair et moins attaquant pour l'autre.";
+      } else if (contientBesoin) {
+        const bonus = niveau === 'difficile'
+          ? " Dans un contexte difficile comme celui-ci, vous pouvez aussi préparer une phrase de secours si l'autre réagit mal : « Je comprends que ce n'est pas facile à entendre, et c'est important pour moi de le dire quand même. »"
+          : " Vous pouvez aussi anticiper la réaction de l'autre : comment répondriez-vous si l'autre minimise votre demande ?";
+        suggestion = "Très bien : vous exprimez un besoin clair avec le « je ». C'est le cœur de l'assertivité." + bonus;
+      } else {
+        suggestion = "Pensez à terminer votre réponse par une demande concrète : qu'attendez-vous de l'autre exactement ? Une réponse assertive est plus puissante quand elle inclut un besoin clair.";
+      }
+
+      return { encouragement, suggestion };
+    }
+
+    function validerReponse() {
+      const texte  = document.getElementById('reponse-utilisateur').value.trim();
+      const niveau = getNiveau();
+
+      if (!texte) {
+        alert("Merci d'écrire votre réponse avant de valider.");
+        return;
+      }
+
+      const { encouragement, suggestion } = analyserEtFeedback(texte, niveau);
+
+      document.getElementById('fb-encouragement').textContent = encouragement;
+      document.getElementById('fb-suggestion').textContent    = suggestion;
+
+      const feedback = document.getElementById('feedback');
+      feedback.style.display = 'none';
+      feedback.offsetHeight;
+      feedback.style.display = 'block';
+
+      feedback.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    /* =============================================
+       PLANIFICATEUR DE SÉANCE
+    ============================================= */
+
+    function genererResume() {
+      const objectif = document.getElementById('objectif').value.trim();
+      const theme    = document.getElementById('theme').value;
+      const outils   = document.getElementById('outils').value.trim();
+
+      // Vérification : au moins un champ rempli
+      if (!objectif && !theme && !outils) {
+        alert("Merci de remplir au moins un champ avant de générer le résumé.");
+        return;
+      }
+
+      // Remplir le résumé
+      document.getElementById('res-theme').textContent    = theme    || "Non renseigné";
+      document.getElementById('res-objectif').textContent = objectif || "Non renseigné";
+      document.getElementById('res-outils').textContent   = outils   || "Non renseigné";
+
+      // Date et heure actuelles
+      const maintenant = new Date();
+      const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' };
+      document.getElementById('res-date').textContent = "Généré le " + maintenant.toLocaleDateString('fr-FR', options);
+
+      // Afficher le bloc résumé avec animation
+      const bloc = document.getElementById('resume');
+      bloc.style.display = 'none';   // reset pour rejouer l'animation
+      bloc.offsetHeight;             // force le navigateur à recalculer
+      bloc.style.display = 'block';
+
+      // Défiler doucement vers le résumé
+      bloc.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  </script>
+
+</body>
+</html>
